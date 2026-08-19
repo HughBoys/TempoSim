@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TEMPO SIM</title>
+    <meta
+      name="description"
+      content="3D stadium-track tempo gate studio. Sphere runners inject velocity-colored streamlines into a fluid field."
+    />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <div>
+            <h1>TEMPO SIM</h1>
+            <p>Doppler gates · velocity streamlines sim</p>
+          </div>
+        </div>
+        <div class="top-meta">
+          <span class="live" id="live-badge">LIVE</span>
+          <span class="hw">OPS243-A · Interstate 75 W · 64×64</span>
+          <button type="button" class="text-btn" id="btn-panel">Options</button>
+        </div>
+      </header>
+
+      <main class="layout" id="layout">
+        <aside class="panel" id="panel">
+          <section>
+            <h2>Track</h2>
+            <label class="control">
+              <span>Tempo gates <b id="gates-val">6</b></span>
+              <input id="gates" type="range" min="2" max="16" step="1" value="6" />
+            </label>
+          </section>
+
+          <section>
+            <h2>Runners</h2>
+            <label class="control">
+              <span>Count <b id="runners-val">8</b></span>
+              <input id="runners" type="range" min="1" max="20" step="1" value="8" />
+            </label>
+            <label class="control">
+              <span>Average speed <b id="tempo-val">18.0 km/h</b></span>
+              <input id="tempo" type="range" min="8" max="32" step="0.5" value="18" />
+            </label>
+            <p class="pace" id="pace-val">pace 3:20 /km</p>
+            <label class="control">
+              <span>Speed variance <b id="variance-val">±22%</b></span>
+              <input id="variance" type="range" min="0" max="0.55" step="0.01" value="0.22" />
+            </label>
+          </section>
+
+          <section>
+            <h2>Field lines</h2>
+            <label class="control">
+              <span>Chaos <b id="chaos-val">1.25</b></span>
+              <input id="chaos" type="range" min="0" max="2.4" step="0.05" value="1.25" />
+            </label>
+            <label class="control">
+              <span>Spread <b id="spread-val">90%</b></span>
+              <input id="spread" type="range" min="0.2" max="1" step="0.02" value="0.90" />
+            </label>
+            <label class="control">
+              <span>Curl <b id="curl-val">0.85</b></span>
+              <input id="curl" type="range" min="0" max="2" step="0.05" value="0.85" />
+            </label>
+            <label class="control">
+              <span>Height variation <b id="height-val">0.55</b></span>
+              <input id="heightVar" type="range" min="0" max="1.8" step="0.05" value="0.55" />
+            </label>
+            <label class="control">
+              <span>Flow speed <b id="flow-val">1.10</b></span>
+              <input id="flowSpeed" type="range" min="0.25" max="2.4" step="0.05" value="1.10" />
+            </label>
+            <label class="control">
+              <span>Line length <b id="length-val">78%</b></span>
+              <input id="lineLength" type="range" min="0.15" max="1" step="0.01" value="0.78" />
+            </label>
+            <label class="control">
+              <span>Density <b id="density-val">80%</b></span>
+              <input id="density" type="range" min="0.15" max="1" step="0.01" value="0.80" />
+            </label>
+            <label class="control">
+              <span>Gate coupling <b id="coupling-val">0.85</b></span>
+              <input id="coupling" type="range" min="0.15" max="1.4" step="0.05" value="0.85" />
+            </label>
+            <label class="control">
+              <span>Viscosity <b id="viscosity-val">0.22</b></span>
+              <input id="viscosity" type="range" min="0.02" max="0.85" step="0.01" value="0.22" />
+            </label>
+            <label class="control">
+              <span>Dissipation <b id="dissipation-val">0.55</b></span>
+              <input id="dissipation" type="range" min="0.08" max="1.6" step="0.02" value="0.55" />
+            </label>
+            <label class="control">
+              <span>Palette</span>
+              <select id="palette">
+                <option value="thermal" selected>Monochrome Thermal</option>
+                <option value="cyberpunk">Cyberpunk</option>
+                <option value="bioluminescence">Bioluminescence</option>
+              </select>
+            </label>
+            <label class="control">
+              <span>Quality</span>
+              <select id="quality">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <div class="energy">
+              <div class="energy-label">
+                <span>Circulation</span>
+                <b id="energy-val">0.00</b>
+              </div>
+              <div class="energy-track">
+                <div class="energy-fill" id="energy-fill"></div>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2>Layers</h2>
+            <div class="toggles">
+              <label><input id="layer-track" type="checkbox" checked /> Track geometry</label>
+              <label><input id="layer-gates" type="checkbox" checked /> Tempo gates</label>
+              <label><input id="layer-leds" type="checkbox" checked /> Speed signs</label>
+              <label><input id="layer-runners" type="checkbox" checked /> Runner spheres</label>
+              <label><input id="layer-fluid" type="checkbox" checked /> Fluid streamlines</label>
+              <label><input id="layer-vectors" type="checkbox" /> Vector overlay</label>
+            </div>
+          </section>
+
+          <section class="actions">
+            <button type="button" id="btn-pause">Pause</button>
+            <button type="button" class="ghost" id="btn-reset">Reset field</button>
+          </section>
+        </aside>
+
+        <section class="stage">
+          <canvas id="field"></canvas>
+          <div class="legend" id="legend">
+            <span>Velocity</span>
+            <div class="legend-bar" id="legend-bar"></div>
+            <div class="legend-scale"><i>slow</i><i>fast</i></div>
+          </div>
+          <div class="stage-hud">
+            <div>
+              <span>Mean gate</span>
+              <strong id="mean-speed">—</strong>
+            </div>
+            <div>
+              <span>Last pass</span>
+              <strong id="last-pass">—</strong>
+            </div>
+            <div>
+              <span>Lap energy</span>
+              <strong id="lap-energy">0.00</strong>
+            </div>
+            <div>
+              <span>View</span>
+              <strong>drag · scroll</strong>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="gate-strip-wrap" id="led-strip-wrap">
+        <div class="gate-strip-head">
+          <h2>Tempo gates</h2>
+          <p>Speed at each gate · km/h</p>
+        </div>
+        <div class="gate-strip" id="gate-strip"></div>
+      </footer>
+    </div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
